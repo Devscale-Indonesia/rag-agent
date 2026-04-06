@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Search - RAG API{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <h1 class="text-2xl font-bold text-gray-900">Search</h1>
+  <div class="bg-white rounded-lg shadow p-6 space-y-4">
+    <form id="search-form" class="flex gap-4">
+      <input type="text" name="q" placeholder="Search query..." required
+        class="flex-1 px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">Search</button>
+    </form>
+    <div id="search-results" class="text-sm text-gray-600"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById('search-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = e.target.q.value;
+    const el = document.getElementById('search-results');
+    el.textContent = 'Searching...';
+    try {
+      const res = await fetch(`/api/search/?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (!data.results.length) { el.textContent = 'No results.'; return; }
+      el.innerHTML = data.results.map(r =>
+        `<div class="py-3 border-b border-gray-100 space-y-2">
+          <pre class="bg-gray-50 p-3 rounded text-xs whitespace-pre-wrap">${r.raw_content}</pre>
+          <p class="text-xs text-gray-400">
+            <a href="/documents/${r.metadata.document_id}" class="text-blue-500 hover:underline">${r.metadata.filename}</a>
+            | page: ${r.metadata.page_id}
+            | distance: ${r.distance.toFixed(4)}
+          </p>
+        </div>`
+      ).join('');
+    } catch (err) {
+      el.textContent = `Error: ${err.message}`;
+    }
+  });
+</script>
+{% endblock %}

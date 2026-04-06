@@ -1,0 +1,35 @@
+[project]
+name = "agent-api"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "alembic>=1.18.4",
+    "asyncpg>=0.31.0",
+    "fastapi>=0.115.0",
+    "greenlet>=3.3.2",
+    "httpx>=0.28.1",
+    "openai-agents[litellm,sqlalchemy]>=0.13.5",
+    "openinference-instrumentation-litellm>=0.1.30",
+    "openinference-instrumentation-openai-agents>=1.4.1",
+    "opentelemetry-exporter-otlp-proto-http>=1.40.0",
+    "opentelemetry-sdk>=1.40.0",
+    "psycopg2-binary>=2.9.11",
+    "pydantic-settings>=2.13.1",
+    "sqlmodel>=0.0.38",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+extend-exclude = ["alembic"]
+
+[tool.ty.src]
+exclude = ["alembic", ".venv"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.9",
+    "ty>=0.0.28",
+]

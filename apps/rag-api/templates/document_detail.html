@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Document - RAG API{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <a href="/documents" class="text-sm text-blue-600 hover:underline">&larr; Back to documents</a>
+  <div id="doc-detail" class="bg-white rounded-lg shadow p-6">
+    <p class="text-sm text-gray-500">Loading...</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const docId = '{{ document_id }}';
+
+  async function loadDocument() {
+    const el = document.getElementById('doc-detail');
+    try {
+      const res = await fetch(`/api/documents/${docId}`);
+      if (!res.ok) { el.innerHTML = '<p class="text-red-500">Document not found.</p>'; return; }
+      const doc = await res.json();
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">${doc.filename}</h1>
+            <p class="text-sm text-gray-400">ID: ${doc.id} | Pages: ${doc.total_pages} | Created: ${doc.created_at}</p>
+          </div>
+          <div class="space-y-3">
+            ${doc.pages.map(p => `
+              <div class="border border-gray-200 rounded p-4 space-y-2">
+                <h3 class="font-semibold text-sm text-gray-700">Page ${p.page_number}</h3>
+                <details class="text-sm">
+                  <summary class="cursor-pointer text-gray-500 hover:text-gray-700">Raw content</summary>
+                  <pre class="mt-2 bg-gray-50 p-3 rounded text-xs whitespace-pre-wrap">${p.raw_content}</pre>
+                </details>
+                <div class="text-sm">
+                  <h4 class="text-gray-500 font-medium mb-1">Keypoints</h4>
+                  <pre class="bg-blue-50 p-3 rounded text-xs whitespace-pre-wrap text-gray-800">${p.keypoints}</pre>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    } catch (err) {
+      el.innerHTML = `<p class="text-red-500">Error: ${err.message}</p>`;
+    }
+  }
+
+  loadDocument();
+</script>
+{% endblock %}

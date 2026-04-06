@@ -1,0 +1,17 @@
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+type: application
+language: python
+
+tasks:
+  install:
+    command: "uv sync --all-packages"
+  dev:
+    command: "uv run uvicorn src.main:app --reload --port 8002"
+    local: true
+  lint:
+    command: "uv run ruff check ."
+  format:
+    command: "uv run ruff format ."
+  typecheck:
+    command: "uv run ty check"

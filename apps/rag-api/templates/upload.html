@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Upload - RAG API{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <h1 class="text-2xl font-bold text-gray-900">Upload Document</h1>
+  <div class="bg-white rounded-lg shadow p-6 space-y-4">
+    <form id="upload-form" class="flex items-center gap-4">
+      <input type="file" name="file" accept=".pdf" required
+        class="block text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+      <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm">Upload</button>
+    </form>
+    <div id="upload-result" class="text-sm text-gray-600 hidden"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById('upload-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(e.target);
+    const el = document.getElementById('upload-result');
+    el.classList.remove('hidden');
+    el.textContent = 'Uploading...';
+    try {
+      const res = await fetch('/api/documents/', { method: 'POST', body: data });
+      const json = await res.json();
+      el.innerHTML = `Uploaded: <strong>${json.filename}</strong> (id: ${json.id}). Status: <em>${json.status}</em>. <a href="/documents/${json.id}" class="text-blue-600 hover:underline">View document</a>`;
+    } catch (err) {
+      el.textContent = `Error: ${err.message}`;
+    }
+  });
+</script>
+{% endblock %}

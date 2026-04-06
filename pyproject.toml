@@ -1,0 +1,28 @@
+[project]
+name = "agno-agent-rag"
+version = "0.0.0"
+requires-python = ">=3.11"
+
+[tool.uv.workspace]
+members = ["apps/agent-api", "apps/rag-api"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.7.0",
+    "ty>=0.0.1a5",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["alembic"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ty.src]
+include = ["apps/agent-api", "apps/rag-api"]
+exclude = ["**/alembic"]
+
+[tool.ty.environment]
+python = ".venv"

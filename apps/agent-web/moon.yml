@@ -1,0 +1,13 @@
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+type: application
+language: typescript
+
+tasks:
+  install:
+    command: "pnpm install"
+  dev:
+    command: "pnpm dev"
+    local: true
+  build:
+    command: "pnpm build"

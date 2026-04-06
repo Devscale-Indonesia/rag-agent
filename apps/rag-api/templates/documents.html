@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Documents - RAG API{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900">Documents</h1>
+    <button onclick="loadDocuments()" class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 text-sm">Refresh</button>
+  </div>
+  <div id="documents-list" class="bg-white rounded-lg shadow divide-y divide-gray-100">
+    <p class="p-4 text-sm text-gray-500">Loading...</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  async function loadDocuments() {
+    const el = document.getElementById('documents-list');
+    try {
+      const res = await fetch('/api/documents/');
+      const docs = await res.json();
+      if (!docs.length) { el.innerHTML = '<p class="p-4 text-sm text-gray-500">No documents yet.</p>'; return; }
+      el.innerHTML = docs.map(d =>
+        `<div class="flex justify-between items-center p-4">
+          <a href="/documents/${d.id}" class="hover:underline">
+            <span class="font-medium">${d.filename}</span>
+            <span class="text-gray-400 text-xs ml-2">${d.total_pages} pages</span>
+          </a>
+          <div class="flex items-center gap-3">
+            <span class="text-gray-400 text-xs">${d.created_at}</span>
+            <button onclick="deleteDocument('${d.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200 text-xs">Delete</button>
+          </div>
+        </div>`
+      ).join('');
+    } catch (err) {
+      el.innerHTML = `<p class="p-4 text-sm text-red-500">Error: ${err.message}</p>`;
+    }
+  }
+
+  async function deleteDocument(id) {
+    if (!confirm('Delete this document?')) return;
+    await fetch(`/api/documents/${id}`, { method: 'DELETE' });
+    loadDocuments();
+  }
+
+  loadDocuments();
+</script>
+{% endblock %}
